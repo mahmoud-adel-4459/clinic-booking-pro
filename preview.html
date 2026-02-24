@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>حجز موعد - العيادة</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(160deg, #f0fdfa 0%, #e0f2fe 50%, #f8fafc 100%);
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ========== هيدر الويب فيو — الموبايل أب ========== */
+    .site-header {
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      padding: 0.6rem 1rem;
+      padding-top: calc(0.6rem + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .site-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .site-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .site-logo-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #0d9488;
+    }
+    .site-logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f766e;
+    }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+    .site-nav a, .site-nav button {
+      color: #475569;
+      text-decoration: none;
+      font-size: 0.9rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.35rem 0.5rem;
+    }
+    .site-nav a:hover, .site-nav button:hover { color: #0d9488; }
+    .site-nav .user-name {
+      color: #0f766e;
+      font-weight: 500;
+      font-size: 0.85rem;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .main-wrap {
+      flex: 1;
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem 1rem 1.5rem;
+      width: 100%;
+    }
+
+    /* ========== فوتر الويب فيو — الموبايل أب ========== */
+    .site-footer {
+      background: #1a1a1a;
+      color: #94a3b8;
+      padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+      padding-top: 1.25rem;
+      margin-top: auto;
+    }
+    .site-footer-inner {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .site-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .site-footer-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .site-footer-links a:hover { color: #0d9488; }
+    .site-footer-divider {
+      height: 1px;
+      background: #334155;
+      margin: 0.75rem 0;
+    }
+    .site-footer-copy {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+    .site-footer-tagline {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+
+    .cbp-logo-card { display: flex; flex-direction: column; align-items: center; padding: 1.75rem; }
+    .cbp-logo-circle-wrap { margin-bottom: 0; }
+    .cbp-logo-circle {
+      width: 160px; height: 160px; border-radius: 50%; overflow: hidden;
+      border: 3px solid #0d9488;
+      box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 6px #fff, 0 0 0 8px #1a1a1a;
+      background: #fff;
+    }
+    .cbp-logo-circle .cbp-logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .cbp-card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .cbp-step-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      color: #2d5a6b;
+      font-weight: 600;
+    }
+    .cbp-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .cbp-select-wrap { position: relative; }
+    .cbp-booking-wrap select#cbp_clinic {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 12px center;
+      padding-left: 2.5rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .cbp-booking-wrap select#cbp_clinic:hover,
+    .cbp-booking-wrap select#cbp_clinic:focus {
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, .15);
+      outline: none;
+    }
+    .cbp-type-options { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .cbp-type-option { flex: 1; min-width: 120px; }
+    .cbp-type-option input { display: none; }
+    .cbp-type-option label {
+      display: block;
+      padding: 0.85rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 500;
+      color: #475569;
+      transition: all .2s;
+    }
+    .cbp-type-option input:checked + label {
+      border-color: #0d9488;
+      background: rgba(13, 148, 136, .08);
+      color: #0f766e;
+    }
+    .cbp-type-option label:hover { border-color: #99f6e4; }
+    .cbp-dates-grid, .cbp-slots-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .cbp-date-btn, .cbp-slot-btn {
+      padding: 0.6rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+      color: #475569;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .cbp-slot-btn { display: inline-flex; align-items: center; gap: 0.35rem; color: #334155; }
+    .cbp-date-btn:hover, .cbp-slot-btn:hover {
+      border-color: #0d9488;
+      color: #0f766e;
+      background: rgba(13, 148, 136, .06);
+    }
+    .cbp-date-btn.active, .cbp-slot-btn.active {
+      border-color: #0d9488;
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #fff;
+    }
+    .cbp-slot-price { font-weight: 600; font-size: 0.85rem; opacity: .95; }
+    .cbp-confirm-summary {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .cbp-form-row { margin-bottom: 1rem; }
+    .cbp-form-row label {
+      display: block;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+    .cbp-form-row input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color .2s;
+    }
+    .cbp-form-row input:focus { border-color: #0d9488; outline: none; }
+    .cbp-submit-btn {
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .2s;
+      margin-top: 0.5rem;
+    }
+    .cbp-submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(13, 148, 136, .35);
+    }
+    .cbp-submit-btn:active { transform: translateY(0); }
+    .cbp-msg { display: block; margin-top: 0.75rem; font-size: 0.9rem; min-height: 1.4em; }
+    .cbp-msg.success { color: #0d9488; }
+    .cbp-msg.error { color: #dc2626; }
+    .cbp-empty { color: #64748b; font-size: 0.95rem; padding: 0.5rem 0; }
+
+    .auth-tabs { display: flex; gap: 0; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; }
+    .auth-tabs button {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 1rem;
+      color: #64748b;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .auth-tabs button.active { color: #0f766e; border-bottom-color: #0d9488; }
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    .section-title { font-size: 1.1rem; color: #1a3d4a; margin: 0 0 1rem 0; font-weight: 600; }
+    .my-bookings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .my-bookings-table th, .my-bookings-table td {
+      padding: 0.6rem 0.75rem;
+      text-align: right;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .my-bookings-table th { background: #f8fafc; color: #475569; font-weight: 600; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    .preview-badge { text-align: center; margin-bottom: 0.5rem; font-size: 0.8rem; color: #64748b; }
+
+    /* تابلت + آيباد: نفس عرض الموبايل (600px) بدون توسيع */
+    @media (min-width: 600px) and (max-width: 1366px) {
+      .site-header-inner, .main-wrap, .site-footer-inner { max-width: 600px; }
+      .cbp-type-option label, .cbp-date-btn, .cbp-slot-btn { -webkit-tap-highlight-color: transparent; }
+    }
+    @media (max-width: 480px) {
+      .site-header { padding: 0.5rem 0.75rem; padding-top: calc(0.5rem + env(safe-area-inset-top)); }
+      .site-logo { font-size: 1rem; }
+      .site-logo-img { width: 36px; height: 36px; }
+      .site-nav a, .site-nav button { font-size: 0.85rem; padding: 0.25rem 0.35rem; }
+      .main-wrap { padding: 0.75rem; }
+      .cbp-card { padding: 1.25rem; }
+      .cbp-type-options { flex-direction: column; }
+      .cbp-date-btn, .cbp-slot-btn { flex: 1 1 100%; }
+      .my-bookings-table th, .my-bookings-table td { padding: 0.5rem; font-size: 0.85rem; }
+      .site-footer { padding: 0.75rem; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+      .site-footer-links { gap: 0.75rem 1rem; font-size: 0.85rem; }
+    }
+    @media (max-width: 360px) {
+      .site-logo-wrap { gap: 0.35rem; }
+      .site-logo { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-logo-wrap">
+        <img src="assets/images/logo.png" alt="" class="site-logo-img">
+        <span class="site-logo">حجز المواعيد</span>
+      </div>
+      <nav class="site-nav" id="navGuest">
+        <a href="#" data-page="auth">تسجيل</a>
+        <a href="#" data-page="auth">دخول</a>
+        <a href="#" data-page="mybookings">حجوزاتي</a>
+      </nav>
+      <nav class="site-nav" id="navUser" style="display:none;">
+        <span class="user-name" id="headerUserName"></span>
+        <a href="#" data-page="booking">حجز موعد</a>
+        <a href="#" data-page="mybookings">حجوزاتي</a>
+        <button type="button" id="btnLogout">خروج</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="main-wrap">
+    <p class="preview-badge">معاينة — بيانات تجريبية (تسجيل / دخول / حجوزاتي)</p>
+
+    <!-- صفحة التسجيل والدخول -->
+    <div id="pageAuth" class="page-section active">
+      <div class="cbp-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-tab="register">تسجيل حساب جديد</button>
+          <button type="button" class="auth-tab" data-tab="login">دخول</button>
+        </div>
+        <div id="panelRegister" class="auth-panel active">
+          <div class="cbp-step-title"><span class="cbp-step-num">1</span> إنشاء حساب</div>
+          <div class="cbp-form-row">
+            <label for="reg_name">الاسم الكامل</label>
+            <input type="text" id="reg_name" placeholder="الاسم">
+          </div>
+          <div class="cbp-form-row">
+            <label for="reg_phone">رقم الهاتف</label>
+            <input type="text" id="reg_phone" placeholder="01xxxxxxxxx">
+          </div>
+          <div class="cbp-form-row">
+            <label for="reg_email">البريد الإلكتروني</label>
+            <input type="email" id="reg_email" placeholder="info@bookdocktorna.com">
+          </div>
+          <div class="cbp-form-row">
+            <label for="reg_password">كلمة المرور</label>
+            <input type="password" id="reg_password" placeholder="••••••••">
+          </div>
+          <button type="button" id="btnRegister" class="cbp-submit-btn">تسجيل الحساب</button>
+          <span id="reg_msg" class="cbp-msg"></span>
+        </div>
+        <div id="panelLogin" class="auth-panel">
+          <div class="cbp-step-title"><span class="cbp-step-num">1</span> دخول للحساب</div>
+          <div class="cbp-form-row">
+            <label for="login_phone">رقم الهاتف أو البريد</label>
+            <input type="text" id="login_phone" placeholder="01xxxxxxxxx أو info@bookdocktorna.com">
+          </div>
+          <div class="cbp-form-row">
+            <label for="login_password">كلمة المرور</label>
+            <input type="password" id="login_password" placeholder="••••••••">
+          </div>
+          <button type="button" id="btnLogin" class="cbp-submit-btn">دخول</button>
+          <span id="login_msg" class="cbp-msg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحة حجز موعد (بعد الدخول) -->
+    <div id="pageBooking" class="page-section">
+      <div class="cbp-booking-wrap">
+        <div class="cbp-logo-card cbp-card">
+          <div class="cbp-logo-circle-wrap">
+            <div class="cbp-logo-circle">
+              <img src="assets/images/logo.png" alt="د. محمد محمد اسماعيل - استاذ السكري والغدد الصماء" class="cbp-logo-img">
+            </div>
+          </div>
+        </div>
+        <div class="cbp-card">
+          <div class="cbp-step-title"><span class="cbp-step-num">1</span> اختر العيادة</div>
+          <div class="cbp-select-wrap">
+            <select id="cbp_clinic">
+              <option value="">-- اختر العيادة --</option>
+              <option value="1">عيادة الباطنية</option>
+              <option value="2">عيادة العظام</option>
+              <option value="3">عيادة الجلدية</option>
+            </select>
+          </div>
+        </div>
+        <div id="cbp_booking_type" class="cbp-card" style="display:none;">
+          <div class="cbp-step-title"><span class="cbp-step-num">2</span> نوع الحجز</div>
+          <div class="cbp-type-options">
+            <div class="cbp-type-option">
+              <input type="radio" name="cbp_type" id="cbp_type_normal" value="normal" checked>
+              <label for="cbp_type_normal">عادي</label>
+            </div>
+            <div class="cbp-type-option">
+              <input type="radio" name="cbp_type" id="cbp_type_urgent" value="urgent">
+              <label for="cbp_type_urgent">مستعجل</label>
+            </div>
+          </div>
+        </div>
+        <div id="cbp_dates" class="cbp-card" style="display:none;"></div>
+        <div id="cbp_slots" class="cbp-card" style="display:none;"></div>
+        <div id="cbp_confirm" class="cbp-card" style="display:none;">
+          <div class="cbp-step-title"><span class="cbp-step-num">5</span> تأكيد الحجز</div>
+          <div class="cbp-confirm-summary" id="cbp_confirm_text"></div>
+          <p class="cbp-empty">سيُسجّل الحجز باسمك المسجّل في الحساب.</p>
+          <button type="button" id="cbp_submit_booking" class="cbp-submit-btn">تأكيد الحجز</button>
+          <span id="cbp_msg" class="cbp-msg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- صفحة حجوزاتي -->
+    <div id="pageMybookings" class="page-section">
+      <div class="cbp-card">
+        <div class="cbp-step-title"><span class="cbp-step-num">1</span> حجوزاتي</div>
+        <div id="mybookingsGuest" style="display:none;">
+          <p class="cbp-empty">يجب تسجيل الدخول لعرض الحجوزات. <a href="#" data-page="auth">تسجيل / دخول</a></p>
+        </div>
+        <div id="mybookingsList" style="display:none;">
+          <table class="my-bookings-table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>الميعاد</th>
+                <th>العيادة</th>
+                <th>النوع</th>
+                <th>السعر</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="mybookingsBody"></tbody>
+          </table>
+          <p id="mybookingsEmpty" class="cbp-empty" style="display:none;">لا توجد حجوزات.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="site-footer-tagline">عيادة د. محمد محمد اسماعيل — استاذ السكري والغدد الصماء</p>
+      <div class="site-footer-links">
+        <a href="#" data-page="booking">حجز موعد</a>
+        <a href="#" data-page="mybookings">حجوزاتي</a>
+        <a href="#" data-page="auth">تسجيل / دخول</a>
+      </div>
+      <div class="site-footer-divider"></div>
+      <p class="site-footer-copy">© جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      var STORAGE_USERS = 'cbp_preview_users';
+      var STORAGE_CURRENT = 'cbp_preview_current';
+      var STORAGE_BOOKINGS = 'cbp_preview_bookings';
+      var CLINICS = { '1': 'عيادة الباطنية', '2': 'عيادة العظام', '3': 'عيادة الجلدية' };
+
+      function getUsers() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || '[]'); } catch (e) { return []; }
+      }
+      function setUsers(arr) { localStorage.setItem(STORAGE_USERS, JSON.stringify(arr)); }
+      function getCurrent() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_CURRENT) || 'null'); } catch (e) { return null; }
+      }
+      function setCurrent(user) { localStorage.setItem(STORAGE_CURRENT, user ? JSON.stringify(user) : 'null'); }
+      function getBookings() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_BOOKINGS) || '[]'); } catch (e) { return []; }
+      }
+      function setBookings(arr) { localStorage.setItem(STORAGE_BOOKINGS, JSON.stringify(arr)); }
+
+      function renderUI() {
+        var user = getCurrent();
+        var isGuest = !user;
+        document.getElementById('navGuest').style.display = isGuest ? 'flex' : 'none';
+        document.getElementById('navUser').style.display = isGuest ? 'none' : 'flex';
+        if (user) {
+          document.getElementById('headerUserName').textContent = 'مرحباً، ' + user.name;
+        }
+        var page = document.querySelector('.page-section.active');
+        if (page && page.id === 'pageMybookings') renderMyBookings();
+      }
+
+      function showPage(pageId) {
+        document.querySelectorAll('.page-section').forEach(function(el) { el.classList.remove('active'); });
+        var el = document.getElementById('page' + pageId.charAt(0).toUpperCase() + pageId.slice(1));
+        if (el) el.classList.add('active');
+        if (pageId === 'mybookings') renderMyBookings();
+        renderUI();
+      }
+
+      document.querySelectorAll('[data-page]').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          showPage(this.getAttribute('data-page'));
+        });
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', function() {
+        setCurrent(null);
+        renderUI();
+        showPage('auth');
+      });
+
+      // Tabs تسجيل / دخول
+      document.querySelectorAll('.auth-tab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.auth-tab').forEach(function(b) { b.classList.remove('active'); });
+          document.querySelectorAll('.auth-panel').forEach(function(p) { p.classList.remove('active'); });
+          this.classList.add('active');
+          var tab = this.getAttribute('data-tab');
+          document.getElementById(tab === 'register' ? 'panelRegister' : 'panelLogin').classList.add('active');
+        });
+      });
+
+      document.getElementById('btnRegister').addEventListener('click', function() {
+        var name = document.getElementById('reg_name').value.trim();
+        var phone = document.getElementById('reg_phone').value.trim();
+        var email = document.getElementById('reg_email').value.trim();
+        var password = document.getElementById('reg_password').value;
+        var msg = document.getElementById('reg_msg');
+        if (!name || !phone || !password) {
+          msg.className = 'cbp-msg error';
+          msg.textContent = 'أدخل الاسم والهاتف وكلمة المرور';
+          return;
+        }
+        var users = getUsers();
+        if (users.some(function(u) { return u.phone === phone || (email && u.email === email); })) {
+          msg.className = 'cbp-msg error';
+          msg.textContent = 'رقم الهاتف أو البريد مسجّل مسبقاً';
+          return;
+        }
+        var user = { id: Date.now(), name: name, phone: phone, email: email || '', password: password };
+        users.push(user);
+        setUsers(users);
+        setCurrent(user);
+        msg.className = 'cbp-msg success';
+        msg.textContent = 'تم إنشاء الحساب بنجاح. تم تسجيل الدخول.';
+        setTimeout(function() { showPage('booking'); }, 800);
+      });
+
+      document.getElementById('btnLogin').addEventListener('click', function() {
+        var login = document.getElementById('login_phone').value.trim();
+        var password = document.getElementById('login_password').value;
+        var msg = document.getElementById('login_msg');
+        if (!login || !password) {
+          msg.className = 'cbp-msg error';
+          msg.textContent = 'أدخل رقم الهاتف أو البريد وكلمة المرور';
+          return;
+        }
+        var users = getUsers();
+        var user = users.find(function(u) {
+          return (u.phone === login || u.email === login) && u.password === password;
+        });
+        if (!user) {
+          msg.className = 'cbp-msg error';
+          msg.textContent = 'رقم الهاتف/البريد أو كلمة المرور غير صحيحة';
+          return;
+        }
+        setCurrent(user);
+        msg.className = 'cbp-msg success';
+        msg.textContent = 'تم الدخول بنجاح.';
+        setTimeout(function() { showPage('booking'); }, 600);
+      });
+
+      function renderMyBookings() {
+        var user = getCurrent();
+        var guestEl = document.getElementById('mybookingsGuest');
+        var listEl = document.getElementById('mybookingsList');
+        var body = document.getElementById('mybookingsBody');
+        var emptyEl = document.getElementById('mybookingsEmpty');
+        if (!user) {
+          guestEl.style.display = 'block';
+          listEl.style.display = 'none';
+          return;
+        }
+        guestEl.style.display = 'none';
+        listEl.style.display = 'block';
+        var bookings = getBookings().filter(function(b) { return b.userId === user.id; });
+        if (bookings.length === 0) {
+          body.innerHTML = '';
+          emptyEl.style.display = 'block';
+          return;
+        }
+        emptyEl.style.display = 'none';
+        body.innerHTML = bookings.map(function(b) {
+          return '<tr><td>' + b.date + '</td><td>' + b.time + '</td><td>' + (CLINICS[b.clinic] || b.clinic) + '</td><td>' + (b.type === 'urgent' ? 'مستعجل' : 'عادي') + '</td><td>' + b.price + ' ج.م</td><td>' + (b.status || 'مؤكد') + '</td></tr>';
+        }).join('');
+      }
+
+      // --- Booking flow (same as before, but with user and save to bookings) ---
+      var state = { clinic: '', date: '', slots: [], selectedSlot: null, selectedType: 'normal' };
+
+      function fakeDates() {
+        var out = [];
+        for (var i = 0; i < 7; i++) {
+          var d = new Date();
+          d.setDate(d.getDate() + i);
+          out.push(d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'));
+        }
+        return out;
+      }
+      function fakeSlots() {
+        var out = [];
+        for (var h = 9; h <= 16; h++) {
+          out.push({ time: (h < 10 ? '0' : '') + h + ':00', price_normal: 100 + h * 10, price_urgent: 180 + h * 15 });
+        }
+        return out;
+      }
+
+      document.getElementById('cbp_clinic').addEventListener('change', function() {
+        state.clinic = this.value;
+        var datesEl = document.getElementById('cbp_dates');
+        var slotsEl = document.getElementById('cbp_slots');
+        var confirmEl = document.getElementById('cbp_confirm');
+        datesEl.innerHTML = '';
+        datesEl.style.display = 'none';
+        slotsEl.innerHTML = '';
+        slotsEl.style.display = 'none';
+        confirmEl.style.display = 'none';
+        if (!state.clinic) {
+          document.getElementById('cbp_booking_type').style.display = 'none';
+          return;
+        }
+        document.getElementById('cbp_booking_type').style.display = 'block';
+        var dates = fakeDates();
+        var html = '<div class="cbp-step-title"><span class="cbp-step-num">3</span> اختر اليوم</div><div class="cbp-dates-grid">';
+        dates.forEach(function(d) {
+          html += '<button type="button" class="cbp-date-btn" data-date="' + d + '">' + d + '</button>';
+        });
+        html += '</div>';
+        datesEl.innerHTML = html;
+        datesEl.style.display = 'block';
+      });
+
+      document.getElementById('cbp_dates').addEventListener('click', function(e) {
+        var btn = e.target.closest('.cbp-date-btn');
+        if (!btn) return;
+        document.querySelectorAll('.cbp-date-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.date = btn.dataset.date;
+        state.selectedSlot = null;
+        document.getElementById('cbp_confirm').style.display = 'none';
+        state.slots = fakeSlots();
+        renderSlots();
+        document.getElementById('cbp_slots').style.display = 'block';
+      });
+
+      function renderSlots() {
+        var type = document.querySelector('input[name="cbp_type"]:checked').value;
+        state.selectedType = type;
+        var html = '<div class="cbp-step-title"><span class="cbp-step-num">4</span> اختر الميعاد</div><div class="cbp-slots-grid">';
+        state.slots.forEach(function(s) {
+          var price = type === 'urgent' ? s.price_urgent : s.price_normal;
+          html += '<button type="button" class="cbp-slot-btn" data-time="' + s.time + '" data-price="' + price + '"><span>' + s.time + '</span> <span class="cbp-slot-price">' + price + ' ج.م</span></button>';
+        });
+        html += '</div>';
+        document.getElementById('cbp_slots').innerHTML = html;
+      }
+      document.querySelectorAll('input[name="cbp_type"]').forEach(function(r) { r.addEventListener('change', renderSlots); });
+
+      document.getElementById('cbp_slots').addEventListener('click', function(e) {
+        var btn = e.target.closest('.cbp-slot-btn');
+        if (!btn) return;
+        document.querySelectorAll('.cbp-slot-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        state.selectedSlot = { time: btn.dataset.time, price: btn.dataset.price };
+        document.getElementById('cbp_confirm_text').textContent = 'التاريخ: ' + state.date + ' — الميعاد: ' + state.selectedSlot.time + ' — السعر: ' + state.selectedSlot.price + ' ج.م';
+        document.getElementById('cbp_confirm').style.display = 'block';
+        document.getElementById('cbp_msg').textContent = '';
+        document.getElementById('cbp_msg').className = 'cbp-msg';
+      });
+
+      document.getElementById('cbp_submit_booking').addEventListener('click', function() {
+        var user = getCurrent();
+        var msgEl = document.getElementById('cbp_msg');
+        if (!user) {
+          msgEl.className = 'cbp-msg error';
+          msgEl.textContent = 'يجب تسجيل الدخول أولاً';
+          return;
+        }
+        if (!state.selectedSlot) {
+          msgEl.className = 'cbp-msg error';
+          msgEl.textContent = 'اختر ميعاداً أولاً';
+          return;
+        }
+        var bookings = getBookings();
+        bookings.push({
+          userId: user.id,
+          clinic: state.clinic,
+          date: state.date,
+          time: state.selectedSlot.time,
+          type: state.selectedType,
+          price: state.selectedSlot.price,
+          status: 'مؤكد'
+        });
+        setBookings(bookings);
+        msgEl.className = 'cbp-msg success';
+        msgEl.textContent = 'تم الحجز بنجاح.';
+        state.slots = state.slots.filter(function(s) { return s.time !== state.selectedSlot.time; });
+        renderSlots();
+      });
+
+      if (getCurrent()) {
+        showPage('booking');
+      } else {
+        showPage('auth');
+      }
+    })();
+  </script>
+</body>
+</html>
